@@ -51,7 +51,7 @@ export default function RegisterPage({ params }: Props) {
   const updateMember = (idx: number, field: 'ign' | 'uid', val: string) =>
     setTeamMembers(prev => prev.map((m, i) => i === idx ? { ...m, [field]: val } : m));
 
-  const requiredMembers = tournament?.mode === 'squad' ? 3 : tournament?.mode === 'duo' ? 1 : 0;
+  const requiredMembers = tournament?.mode === 'squad' ? 4 : tournament?.mode === 'duo' ? 1 : 0;
 
   const handleSubmit = async () => {
     setError('');

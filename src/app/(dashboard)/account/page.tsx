@@ -39,7 +39,7 @@ export default function AccountPage() {
     setSaving(true);
     try {
       const result = await updateProfile({
-        username: profile.username,
+        username: profile.username || '',
         ff_ign: profile.ff_ign?.trim() || '',
         ff_uid: profile.ff_uid?.trim() || '',
         phone_number: profile.phone_number?.trim() || null,

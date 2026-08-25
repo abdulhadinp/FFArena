@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Spinner } from '@/components/ui/EmptyState';
-import { Settings, QrCode, MessageCircle, Save } from 'lucide-react';
+import { Settings, QrCode, MessageCircle, Save, MessageSquare } from 'lucide-react';
 import type { AdminSettings } from '@/lib/supabase/types';
 
 export default function AdminSettingsPage() {
@@ -139,6 +139,33 @@ export default function AdminSettingsPage() {
             >
               <MessageCircle className="w-4 h-4" />
               Test WhatsApp link →
+            </a>
+          )}
+        </div>
+
+        {/* Discord */}
+        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <MessageSquare className="w-5 h-5 text-indigo-400" />
+            <h2 className="font-bold text-white">Discord Invite</h2>
+          </div>
+          <Input
+            label="Discord Invite Link"
+            type="url"
+            value={settings.discord_link || ''}
+            onChange={e => set('discord_link', e.target.value)}
+            placeholder="https://discord.gg/..."
+            hint="Players can click this link to join your community."
+          />
+          {settings.discord_link && (
+            <a
+              href={settings.discord_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-indigo-400 hover:text-indigo-300 transition-colors"
+            >
+              <MessageSquare className="w-4 h-4" />
+              Test Discord link →
             </a>
           )}
         </div>

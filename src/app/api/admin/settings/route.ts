@@ -27,7 +27,7 @@ export async function PATCH(request: Request) {
   if (!user) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const body = await request.json();
-  const allowed = ['esewa_qr_url', 'whatsapp_number', 'platform_name', 'platform_tagline'];
+  const allowed = ['esewa_qr_url', 'whatsapp_number', 'discord_link', 'platform_name', 'platform_tagline'];
   const updates: Record<string, string> = {};
   for (const key of allowed) {
     if (key in body) updates[key] = body[key];

@@ -73,6 +73,7 @@ export interface AdminSettings {
   id: string;
   esewa_qr_url: string;
   whatsapp_number: string;
+  discord_link: string;
   platform_name: string;
   platform_tagline: string;
   updated_at: string;

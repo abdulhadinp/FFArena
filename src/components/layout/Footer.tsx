@@ -1,8 +1,13 @@
 import Link from 'next/link';
-import { Crosshair, Globe, MessageCircle, PlaySquare } from 'lucide-react';
+import { Crosshair, Globe, MessageCircle, PlaySquare, MessageSquare } from 'lucide-react';
+import { createAdminClient } from '@/lib/supabase/admin';
 
-export function Footer() {
+export async function Footer() {
   const currentYear = new Date().getFullYear();
+  const adminClient = createAdminClient();
+  const { data: settings } = await adminClient.from('admin_settings').select('whatsapp_number, discord_link').single();
+  const whatsapp = settings?.whatsapp_number ? `https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}` : '#';
+  const discord = settings?.discord_link || '#';
 
   return (
     <footer className="border-t border-gray-800/80 bg-gray-950">
@@ -24,8 +29,9 @@ export function Footer() {
             <div className="flex items-center gap-3 mt-6">
               {[
                 { Icon: Globe, href: '#', label: 'Facebook' },
-              { Icon: MessageCircle, href: '#', label: 'WhatsApp' },
-              { Icon: PlaySquare, href: '#', label: 'YouTube' },
+                { Icon: MessageCircle, href: whatsapp, label: 'WhatsApp' },
+                { Icon: MessageSquare, href: discord, label: 'Discord' },
+                { Icon: PlaySquare, href: '#', label: 'YouTube' },
               ].map(({ Icon, href, label }) => (
                 <a
                   key={label}
