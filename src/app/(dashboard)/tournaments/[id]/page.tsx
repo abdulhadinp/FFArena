@@ -1,0 +1,244 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/server';
+import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
+import { CountdownTimer } from '@/components/ui/CountdownTimer';
+import { format } from 'date-fns';
+import { Trophy, Users, MapPin, DollarSign, Calendar, ChevronRight, Lock, Key } from 'lucide-react';
+import type { TournamentPublic, Registration, RoomInfo } from '@/lib/supabase/types';
+
+interface Props {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase.from('tournaments_public').select('title').eq('id', id).single();
+  return { title: data?.title ?? 'Tournament' };
+}
+
+export default async function TournamentDetailPage({ params }: Props) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const [{ data: tournament, error }, { data: { user } }] = await Promise.all([
+    supabase.from('tournaments_public').select('*').eq('id', id).single(),
+    supabase.auth.getUser(),
+  ]);
+
+  if (error || !tournament) notFound();
+
+  const t = tournament as TournamentPublic;
+
+  // Check if current user has a registration for this tournament
+  let myRegistration: Registration | null = null;
+  if (user) {
+    const { data: reg } = await supabase
+      .from('registrations')
+      .select('*')
+      .eq('tournament_id', id)
+      .eq('leader_id', user.id)
+      .single();
+    myRegistration = reg as Registration;
+  }
+
+  // Try to get room info (RPC will return empty if not eligible)
+  let roomInfo: RoomInfo | null = null;
+  if (myRegistration?.status === 'confirmed' && user) {
+    const { data } = await supabase.rpc('get_tournament_room_info', { p_tournament_id: id });
+    if (data && data.length > 0) {
+      roomInfo = data[0] as RoomInfo;
+    }
+  }
+
+  const isOpen = t.status === 'open';
+  const isFull = t.slots_filled >= t.max_slots;
+  const canRegister = isOpen && !isFull && !myRegistration;
+  const slotsLeft = t.max_slots - t.slots_filled;
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <Link href="/dashboard" className="hover:text-gray-300 transition-colors">Dashboard</Link>
+        <ChevronRight className="w-4 h-4" />
+        <span className="text-gray-300 truncate">{t.title}</span>
+      </nav>
+
+      {/* Header card */}
+      <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden mb-6">
+        <div className={`h-2 w-full ${
+          t.status === 'open' ? 'bg-gradient-to-r from-emerald-500 to-green-400' :
+          t.status === 'live' ? 'bg-gradient-to-r from-red-500 to-orange-400' :
+          t.status === 'upcoming' ? 'bg-gradient-to-r from-blue-500 to-blue-400' :
+          'bg-gray-700'
+        }`} />
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-wrap items-start gap-3 mb-4">
+            <div className="flex gap-2">
+              <StatusBadge status={t.status} />
+              <ModeBadge mode={t.mode} />
+            </div>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">{t.title}</h1>
+          {t.description && <p className="text-gray-400 text-sm leading-relaxed mb-6">{t.description}</p>}
+
+          {/* Stats grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="bg-gray-800/50 rounded-xl p-4">
+              <DollarSign className="w-5 h-5 text-emerald-400 mb-2" />
+              <p className="text-xs text-gray-500 mb-1">Entry Fee</p>
+              <p className="font-bold text-emerald-400 text-lg">
+                {t.entry_fee === 0 ? 'Free' : `Rs. ${t.entry_fee}`}
+              </p>
+            </div>
+            <div className="bg-gray-800/50 rounded-xl p-4">
+              <Trophy className="w-5 h-5 text-yellow-400 mb-2" />
+              <p className="text-xs text-gray-500 mb-1">Prize Pool</p>
+              <p className="font-bold text-yellow-400 text-lg">Rs. {t.prize_pool.toLocaleString()}</p>
+            </div>
+            <div className="bg-gray-800/50 rounded-xl p-4">
+              <Users className="w-5 h-5 text-blue-400 mb-2" />
+              <p className="text-xs text-gray-500 mb-1">Slots</p>
+              <p className="font-bold text-white text-lg">{t.slots_filled} / {t.max_slots}</p>
+            </div>
+            <div className="bg-gray-800/50 rounded-xl p-4">
+              <MapPin className="w-5 h-5 text-purple-400 mb-2" />
+              <p className="text-xs text-gray-500 mb-1">Map</p>
+              <p className="font-bold text-white text-lg">{t.map}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Main content */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Prize breakdown */}
+          {t.prize_breakdown && (
+            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+              <h2 className="font-bold text-white mb-4 flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-yellow-400" />
+                Prize Breakdown
+              </h2>
+              <pre className="text-sm text-gray-300 whitespace-pre-wrap font-sans leading-relaxed">
+                {t.prize_breakdown}
+              </pre>
+            </div>
+          )}
+
+          {/* Rules */}
+          {t.rules && (
+            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+              <h2 className="font-bold text-white mb-4">Tournament Rules</h2>
+              <pre className="text-sm text-gray-400 whitespace-pre-wrap font-sans leading-relaxed">
+                {t.rules}
+              </pre>
+            </div>
+          )}
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-4">
+          {/* Schedule */}
+          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+            <div className="flex items-center gap-2 text-white font-bold mb-4">
+              <Calendar className="w-5 h-5 text-emerald-400" />
+              Schedule
+            </div>
+            <p className="text-sm text-gray-400 mb-3">
+              {format(new Date(t.start_time), "EEEE, MMMM d 'at' h:mm a")}
+            </p>
+            {(t.status === 'upcoming' || t.status === 'open') && (
+              <div>
+                <p className="text-xs text-gray-600 mb-1.5">Starts in</p>
+                <CountdownTimer targetDate={t.start_time} />
+              </div>
+            )}
+          </div>
+
+          {/* Slots */}
+          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-white font-bold text-sm flex items-center gap-2">
+                <Users className="w-4 h-4 text-blue-400" /> Slots
+              </span>
+              <span className="text-sm text-gray-400">{t.slots_filled}/{t.max_slots}</span>
+            </div>
+            <div className="h-2 bg-gray-800 rounded-full mb-2">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all"
+                style={{ width: `${Math.min(100, (t.slots_filled / t.max_slots) * 100)}%` }}
+              />
+            </div>
+            <p className="text-xs text-gray-500">
+              {isFull ? 'Tournament is full' : `${slotsLeft} slot${slotsLeft !== 1 ? 's' : ''} remaining`}
+            </p>
+          </div>
+
+          {/* Room info (only for confirmed participants) */}
+          {myRegistration?.status === 'confirmed' && (
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5">
+              <div className="flex items-center gap-2 text-emerald-400 font-bold mb-3">
+                <Key className="w-5 h-5" />
+                Room Credentials
+              </div>
+              {roomInfo?.room_id ? (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Room ID</p>
+                    <p className="font-mono font-bold text-white text-lg">{roomInfo.room_id}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Password</p>
+                    <p className="font-mono font-bold text-emerald-400 text-lg">{roomInfo.room_password}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-sm text-gray-400">
+                  <Lock className="w-4 h-4" />
+                  Room details will be revealed before the match starts
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Registration CTA / status */}
+          {myRegistration ? (
+            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <p className="text-sm font-semibold text-gray-300 mb-1">Your Registration</p>
+              <div className={`text-sm rounded-lg px-3 py-2 ${
+                myRegistration.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                myRegistration.status === 'pending_payment' ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20' :
+                'bg-red-500/10 text-red-400 border border-red-500/20'
+              }`}>
+                {myRegistration.status === 'confirmed' && '✅ Confirmed — You are in!'}
+                {myRegistration.status === 'pending_payment' && '⏳ Pending payment confirmation'}
+                {myRegistration.status === 'rejected' && '❌ Registration rejected'}
+                {myRegistration.status === 'cancelled' && '🚫 Registration cancelled'}
+              </div>
+            </div>
+          ) : canRegister ? (
+            <Link
+              href={`/tournaments/${t.id}/register`}
+              className="block w-full px-6 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl text-center transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 hover:-translate-y-0.5"
+            >
+              Register Now
+            </Link>
+          ) : (
+            <div className="bg-gray-800 rounded-xl px-6 py-4 text-center text-sm text-gray-400">
+              {isFull ? 'Tournament is full' : 
+               t.status === 'completed' ? 'Tournament completed' :
+               t.status === 'cancelled' ? 'Tournament cancelled' :
+               t.status === 'upcoming' ? 'Registration not open yet' :
+               'Registration closed'}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
