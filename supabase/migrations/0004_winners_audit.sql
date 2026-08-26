@@ -61,10 +61,14 @@ CREATE INDEX IF NOT EXISTS idx_audit_log_created ON public.admin_audit_log(creat
 ALTER TABLE public.tournaments
   ADD COLUMN IF NOT EXISTS banner_url TEXT;
 
--- Update the public view to include banner_url
-CREATE OR REPLACE VIEW public.tournaments_public AS
+-- Drop and recreate the public view to include banner_url
+-- (CREATE OR REPLACE VIEW cannot add columns in Postgres)
+DROP VIEW IF EXISTS public.tournaments_public;
+
+CREATE VIEW public.tournaments_public AS
   SELECT
     id, title, description, mode, map, entry_fee, prize_pool,
     prize_breakdown, rules, max_slots, slots_filled, status,
     start_time, banner_url, created_by, created_at, updated_at
   FROM public.tournaments;
+
