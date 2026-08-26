@@ -56,11 +56,24 @@ export async function POST(request: Request) {
       if (!team_members || team_members.length < required) {
         return NextResponse.json({ error: `${tournament.mode} requires ${required} teammate(s)` }, { status: 400 });
       }
+      const ignPattern = /^[\w\s\-\.]{2,24}$/;
+      const uidPattern = /^\d{8,12}$/;
       for (const m of team_members) {
         if (!m.ign?.trim() || !m.uid?.trim()) {
           return NextResponse.json({ error: 'All teammate IGNs and UIDs are required' }, { status: 400 });
         }
+        if (!ignPattern.test(m.ign.trim())) {
+          return NextResponse.json({ error: `Invalid IGN format: "${m.ign}" — must be 2-24 characters` }, { status: 400 });
+        }
+        if (!uidPattern.test(m.uid.trim())) {
+          return NextResponse.json({ error: `Invalid UID format: "${m.uid}" — must be 8-12 digits` }, { status: 400 });
+        }
       }
+    }
+
+    // Validate team name length
+    if (team_name && team_name.trim().length > 30) {
+      return NextResponse.json({ error: 'Team name must be 30 characters or less' }, { status: 400 });
     }
 
     // Create registration

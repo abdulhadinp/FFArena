@@ -84,6 +84,27 @@ export interface RoomInfo {
   room_password: string | null;
 }
 
+export interface TournamentWinner {
+  id: string;
+  tournament_id: string;
+  position: 1 | 2 | 3;
+  team_name: string;
+  leader_ign: string;
+  prize_amount: number;
+  created_at: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  admin_id: string | null;
+  action: string;
+  target_table: string | null;
+  target_id: string | null;
+  details: Record<string, unknown> | null;
+  created_at: string;
+  admin?: Pick<Profile, 'username' | 'ff_ign'>;
+}
+
 // Form types
 export interface SignupFormData {
   email: string;

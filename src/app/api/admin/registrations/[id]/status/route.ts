@@ -31,7 +31,6 @@ export async function PATCH(request: Request, { params }: Props) {
 
   const adminClient = createAdminClient();
 
-  // Get registration to find tournament id for slot management
   const { data: reg } = await adminClient
     .from('registrations')
     .select('tournament_id, status')
@@ -49,14 +48,25 @@ export async function PATCH(request: Request, { params }: Props) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Adjust slot count if status changed to/from confirmed
   const wasConfirmed = reg.status === 'confirmed';
   const nowConfirmed = status === 'confirmed';
-  if (!wasConfirmed && nowConfirmed) {
-    // Already counted on registration, do nothing extra
-  } else if (wasConfirmed && !nowConfirmed && (status === 'rejected' || status === 'cancelled')) {
+  if (wasConfirmed && !nowConfirmed && (status === 'rejected' || status === 'cancelled')) {
     await adminClient.rpc('decrement_slots_filled', { p_tournament_id: reg.tournament_id });
   }
+
+  // Audit log
+  const actionMap: Record<string, string> = {
+    confirmed: wasConfirmed ? 'revoke_registration' : 'confirm_registration',
+    rejected: 'reject_registration',
+    cancelled: 'reject_registration',
+  };
+  await adminClient.from('admin_audit_log').insert({
+    admin_id: user.id,
+    action: actionMap[status] ?? `set_registration_${status}`,
+    target_table: 'registrations',
+    target_id: id,
+    details: { old_status: reg.status, new_status: status },
+  });
 
   return NextResponse.json({ registration: data });
 }

@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { RegStatusBadge, ModeBadge } from '@/components/ui/Badge';
-import { format } from 'date-fns';
-import { ChevronRight, Printer, Users } from 'lucide-react';
+import { formatNPT } from '@/lib/formatNPT';
+import { ChevronRight, Users } from 'lucide-react';
 import type { Registration, TeamMember, Profile, Tournament } from '@/lib/supabase/types';
 import RegistrationActions from './RegistrationActions';
 import { PrintButton } from './PrintButton';
+import { WhatsAppBlast } from '@/components/ui/WhatsAppBlast';
+import { SetWinnersPanel } from '@/components/ui/SetWinnersPanel';
 
 interface Props {
   params: Promise<{ tournamentId: string }>;
@@ -49,6 +51,24 @@ export default async function RegistrationsPage({ params }: Props) {
 
   const confirmed = regs.filter(r => r.status === 'confirmed');
   const pending = regs.filter(r => r.status === 'pending_payment');
+
+  // Fetch admin settings for WhatsApp number
+  const { data: settings } = await adminClient.from('admin_settings').select('whatsapp_number').single();
+
+  // Build confirmed player list for WhatsApp blast
+  const confirmedPlayers = confirmed.map(r => ({
+    name: r.leader?.username ?? '',
+    ign: r.leader?.ff_ign ?? '',
+    uid: r.leader?.ff_uid ?? '',
+    teamName: r.team_name,
+  }));
+
+  // Simplified confirmed regs for SetWinnersPanel
+  const confirmedForWinners = confirmed.map(r => ({
+    id: r.id,
+    team_name: r.team_name,
+    leader: { ff_ign: r.leader?.ff_ign ?? '' },
+  }));
 
   return (
     <div className="p-6 sm:p-8">
@@ -191,6 +211,24 @@ export default async function RegistrationsPage({ params }: Props) {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Admin Tools */}
+      {confirmed.length > 0 && (
+        <div className="mt-8 space-y-4">
+          <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-widest">Admin Tools</h2>
+          <WhatsAppBlast
+            players={confirmedPlayers}
+            tournamentTitle={t.title}
+            adminWhatsapp={settings?.whatsapp_number}
+          />
+          {(t.status === 'completed' || t.status === 'live') && (
+            <SetWinnersPanel
+              tournamentId={tournamentId}
+              confirmedRegs={confirmedForWinners}
+            />
+          )}
         </div>
       )}
     </div>

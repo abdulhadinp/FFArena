@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Check, X } from 'lucide-react';
 import type { RegistrationStatus } from '@/lib/supabase/types';
+import { useRouter } from 'next/navigation';
 
 interface Props {
   registrationId: string;
@@ -13,24 +13,47 @@ interface Props {
 
 export default function RegistrationActions({ registrationId, currentStatus }: Props) {
   const router = useRouter();
+  // Optimistic UI: update displayed status immediately, revert on error
+  const [displayStatus, setDisplayStatus] = useState<RegistrationStatus>(currentStatus);
   const [loading, setLoading] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   const updateStatus = async (status: RegistrationStatus) => {
+    const prev = displayStatus;
+    setDisplayStatus(status); // Optimistic update
     setLoading(status);
+    setError('');
     try {
       const res = await fetch(`/api/admin/registrations/${registrationId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
-      if (res.ok) {
+      if (!res.ok) {
+        setDisplayStatus(prev); // Revert on error
+        const d = await res.json();
+        setError(d.error || 'Failed to update');
+      } else {
         router.refresh();
       }
-    } catch { /* ignore */ }
-    finally { setLoading(null); }
+    } catch {
+      setDisplayStatus(prev);
+      setError('Network error');
+    } finally {
+      setLoading(null);
+    }
   };
 
-  if (currentStatus === 'confirmed') {
+  if (error) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-red-400">{error}</span>
+        <button onClick={() => setError('')} className="text-xs text-gray-500 hover:text-gray-300">✕</button>
+      </div>
+    );
+  }
+
+  if (displayStatus === 'confirmed') {
     return (
       <div className="flex items-center gap-2">
         <span className="text-xs text-emerald-400 font-medium">✅ Confirmed</span>
@@ -47,7 +70,7 @@ export default function RegistrationActions({ registrationId, currentStatus }: P
     );
   }
 
-  if (currentStatus === 'rejected') {
+  if (displayStatus === 'rejected') {
     return (
       <div className="flex items-center gap-2">
         <span className="text-xs text-red-400 font-medium">❌ Rejected</span>
@@ -64,7 +87,7 @@ export default function RegistrationActions({ registrationId, currentStatus }: P
     );
   }
 
-  if (currentStatus === 'pending_payment') {
+  if (displayStatus === 'pending_payment') {
     return (
       <div className="flex items-center gap-2">
         <Button
@@ -91,5 +114,5 @@ export default function RegistrationActions({ registrationId, currentStatus }: P
     );
   }
 
-  return <span className="text-xs text-gray-600 capitalize">{currentStatus}</span>;
+  return <span className="text-xs text-gray-600 capitalize">{displayStatus}</span>;
 }

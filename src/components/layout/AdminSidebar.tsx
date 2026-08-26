@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Trophy, Users, Settings, Crosshair, LogOut, Menu, X } from 'lucide-react';
+import { BarChart3, Trophy, Users, Settings, Crosshair, LogOut, Menu, X, ClipboardList } from 'lucide-react';
 import { clsx } from 'clsx';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
@@ -14,6 +14,7 @@ const navItems = [
   { href: ADMIN_BASE, icon: BarChart3, label: 'Overview', exact: true },
   { href: `${ADMIN_BASE}/tournaments`, icon: Trophy, label: 'Tournaments' },
   { href: `${ADMIN_BASE}/registrations`, icon: Users, label: 'Registrations', disabled: true },
+  { href: `${ADMIN_BASE}/audit-log`, icon: ClipboardList, label: 'Audit Log' },
   { href: `${ADMIN_BASE}/settings`, icon: Settings, label: 'Settings' },
 ];
 

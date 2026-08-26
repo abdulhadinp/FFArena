@@ -8,6 +8,8 @@ import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
 import { formatNPT } from '@/lib/formatNPT';
 import type { TournamentPublic } from '@/lib/supabase/types';
 
+export const revalidate = 60; // Cache landing page for 60 seconds
+
 export const metadata: Metadata = {
   title: "FFArena — Nepal's Premier Free Fire Tournament Platform",
   description: "Join competitive Free Fire tournaments in Nepal. Register solo, duo, or squad. Win real prizes. Powered by FFArena.",

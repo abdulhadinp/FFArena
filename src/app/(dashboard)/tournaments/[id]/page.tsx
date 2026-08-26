@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
 import { CountdownTimer } from '@/components/ui/CountdownTimer';
+import { ShareButtons } from '@/components/ui/ShareButtons';
 import { formatNPT } from '@/lib/formatNPT';
-import { Trophy, Users, MapPin, DollarSign, Calendar, ChevronRight, Lock, Key } from 'lucide-react';
-import type { TournamentPublic, Registration, RoomInfo } from '@/lib/supabase/types';
+import { Trophy, Users, MapPin, DollarSign, Calendar, ChevronRight, Lock, Key, Medal } from 'lucide-react';
+import type { TournamentPublic, Registration, RoomInfo, TournamentWinner } from '@/lib/supabase/types';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -15,8 +17,18 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from('tournaments_public').select('title').eq('id', id).single();
-  return { title: data?.title ?? 'Tournament' };
+  const { data } = await supabase.from('tournaments_public').select('title, description, mode, entry_fee, prize_pool').eq('id', id).single();
+  if (!data) return { title: 'Tournament — FFArena' };
+  const fee = data.entry_fee === 0 ? 'Free Entry' : `Rs. ${data.entry_fee} Entry`;
+  return {
+    title: `${data.title} — FFArena`,
+    description: data.description || `${data.mode.charAt(0).toUpperCase() + data.mode.slice(1)} tournament | ${fee} | Rs. ${data.prize_pool} Prize Pool`,
+    openGraph: {
+      title: data.title,
+      description: data.description || `Join this Free Fire tournament on FFArena!`,
+      siteName: 'FFArena',
+    },
+  };
 }
 
 export default async function TournamentDetailPage({ params }: Props) {
@@ -53,6 +65,18 @@ export default async function TournamentDetailPage({ params }: Props) {
     }
   }
 
+  // Fetch winners if tournament is completed
+  let winners: TournamentWinner[] = [];
+  if (t.status === 'completed') {
+    const adminClient = createAdminClient();
+    const { data: wData } = await adminClient
+      .from('tournament_winners')
+      .select('*')
+      .eq('tournament_id', id)
+      .order('position');
+    winners = (wData || []) as TournamentWinner[];
+  }
+
   const isOpen = t.status === 'open';
   const isFull = t.slots_filled >= t.max_slots;
   const canRegister = isOpen && !isFull && !myRegistration;
@@ -60,12 +84,15 @@ export default async function TournamentDetailPage({ params }: Props) {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-        <Link href="/dashboard" className="hover:text-gray-300 transition-colors">Dashboard</Link>
-        <ChevronRight className="w-4 h-4" />
-        <span className="text-gray-300 truncate">{t.title}</span>
-      </nav>
+      {/* Breadcrumb + Share */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <nav className="flex items-center gap-2 text-sm text-gray-500">
+          <Link href="/dashboard" className="hover:text-gray-300 transition-colors">Dashboard</Link>
+          <ChevronRight className="w-4 h-4" />
+          <span className="text-gray-300 truncate">{t.title}</span>
+        </nav>
+        <ShareButtons title={t.title} tournamentId={t.id} />
+      </div>
 
       {/* Header card */}
       <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden mb-6">
@@ -239,6 +266,39 @@ export default async function TournamentDetailPage({ params }: Props) {
           )}
         </div>
       </div>
+
+      {/* Winners Podium — shown when tournament is completed */}
+      {winners.length > 0 && (
+        <div className="mt-6 bg-gray-900 border border-yellow-500/20 rounded-2xl p-6">
+          <div className="flex items-center gap-2 text-white font-bold mb-6">
+            <Medal className="w-5 h-5 text-yellow-400" />
+            Tournament Results
+          </div>
+          <div className="flex flex-col sm:flex-row gap-4">
+            {winners.map(w => {
+              const medals = ['🥇', '🥈', '🥉'];
+              const colors = [
+                'border-yellow-500/30 bg-yellow-500/5',
+                'border-gray-400/30 bg-gray-400/5',
+                'border-orange-500/30 bg-orange-500/5',
+              ];
+              const textColors = ['text-yellow-400', 'text-gray-300', 'text-orange-400'];
+              return (
+                <div key={w.id} className={`flex-1 border rounded-xl p-4 text-center ${colors[w.position - 1]}`}>
+                  <p className="text-3xl mb-2">{medals[w.position - 1]}</p>
+                  <p className={`font-black text-lg ${textColors[w.position - 1]}`}>{w.team_name}</p>
+                  <p className="text-sm text-gray-500 mt-0.5">{w.leader_ign}</p>
+                  {w.prize_amount > 0 && (
+                    <p className={`text-sm font-bold mt-2 ${textColors[w.position - 1]}`}>
+                      Rs. {w.prize_amount.toLocaleString()}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,18 +1,10 @@
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
-import { TournamentCard } from '@/components/ui/TournamentCard';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { Trophy } from 'lucide-react';
+import { TournamentBrowser } from '@/components/ui/TournamentBrowser';
 import type { TournamentPublic } from '@/lib/supabase/types';
 
-export const metadata: Metadata = { title: 'Dashboard' };
-
-const STATUS_GROUPS = [
-  { key: 'open',      label: '🟢 Open for Registration', empty: 'No tournaments open right now. Check back soon!' },
-  { key: 'upcoming',  label: '🔵 Upcoming',               empty: 'No upcoming tournaments scheduled.' },
-  { key: 'live',      label: '🔴 Live Now',               empty: '' },
-  { key: 'completed', label: '✅ Completed',              empty: '' },
-] as const;
+export const metadata: Metadata = { title: 'Tournaments — FFArena' };
+export const revalidate = 60; // Cache for 60 seconds
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -22,11 +14,6 @@ export default async function DashboardPage() {
     .select('*')
     .not('status', 'eq', 'cancelled')
     .order('start_time', { ascending: true });
-
-  const byStatus = (status: string) =>
-    (tournaments || []).filter((t: TournamentPublic) => t.status === status);
-
-  const hasAny = (tournaments || []).length > 0;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -41,43 +28,7 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {!hasAny && !error ? (
-        <EmptyState
-          icon={<Trophy className="w-12 h-12 text-gray-600" />}
-          title="No tournaments available"
-          description="No tournaments are scheduled right now. Check back soon!"
-        />
-      ) : (
-        <div className="space-y-10">
-          {STATUS_GROUPS.map(({ key, label, empty }) => {
-            const items = byStatus(key);
-            if (items.length === 0 && !empty) return null;
-            return (
-              <section key={key}>
-                <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-                  {label}
-                  <span className="text-xs bg-gray-800 text-gray-500 px-2 py-0.5 rounded-full">
-                    {items.length}
-                  </span>
-                </h2>
-                {items.length === 0 ? (
-                  <p className="text-sm text-gray-600 pl-1">{empty}</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {items.map((t: TournamentPublic) => (
-                      <TournamentCard
-                        key={t.id}
-                        tournament={t}
-                        href={`/tournaments/${t.id}`}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      )}
+      <TournamentBrowser tournaments={(tournaments || []) as TournamentPublic[]} />
     </div>
   );
 }

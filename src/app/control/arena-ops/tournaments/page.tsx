@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
 import { formatNPT } from '@/lib/formatNPT';
 import { Plus, Edit, Users, Key } from 'lucide-react';
+import Link from 'next/link';
 import type { Tournament } from '@/lib/supabase/types';
+import { AutoStatusButton } from './AutoStatusButton';
 
 export const metadata: Metadata = { title: 'Tournaments — Admin' };
 
@@ -22,13 +23,16 @@ export default async function AdminTournamentsPage() {
           <h1 className="text-2xl font-black text-white mb-1">Tournaments</h1>
           <p className="text-gray-500 text-sm">{(tournaments || []).length} total</p>
         </div>
-        <Link
-          href="/control/arena-ops/tournaments/new"
-          className="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-sm rounded-lg transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          New Tournament
-        </Link>
+        <div className="flex items-center gap-2">
+          <AutoStatusButton />
+          <Link
+            href="/control/arena-ops/tournaments/new"
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-sm rounded-lg transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            New Tournament
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -70,17 +74,15 @@ export default async function AdminTournamentsPage() {
                   <div className="flex items-center justify-end gap-2">
                     <Link
                       href={`/control/arena-ops/registrations/${t.id}`}
-                      className="p-1.5 text-gray-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors"
-                      title="View Registrations"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-lg border border-gray-700 transition-colors"
                     >
-                      <Users className="w-4 h-4" />
+                      <Users className="w-3.5 h-3.5" /> Registrations
                     </Link>
                     <Link
                       href={`/control/arena-ops/tournaments/${t.id}/edit`}
-                      className="p-1.5 text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors"
-                      title="Edit Tournament"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-lg border border-gray-700 transition-colors"
                     >
-                      <Edit className="w-4 h-4" />
+                      <Edit className="w-3.5 h-3.5" /> Edit
                     </Link>
                   </div>
                 </td>
@@ -88,15 +90,6 @@ export default async function AdminTournamentsPage() {
             ))}
           </tbody>
         </table>
-
-        {(tournaments || []).length === 0 && (
-          <div className="py-12 text-center text-gray-500 text-sm">
-            No tournaments yet.{' '}
-            <Link href="/control/arena-ops/tournaments/new" className="text-emerald-400 hover:underline">
-              Create the first one
-            </Link>
-          </div>
-        )}
       </div>
 
       {/* Mobile cards */}

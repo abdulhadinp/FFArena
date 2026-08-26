@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Trophy, User, LogOut } from 'lucide-react';
+import { LayoutDashboard, Trophy, User, LogOut, ClipboardList } from 'lucide-react';
 import { clsx } from 'clsx';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/registrations', icon: ClipboardList, label: 'My Registrations' },
   { href: '/account', icon: User, label: 'Account' },
 ];
 
