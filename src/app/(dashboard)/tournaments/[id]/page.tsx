@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
 import { CountdownTimer } from '@/components/ui/CountdownTimer';
-import { format } from 'date-fns';
+import { formatNPT } from '@/lib/formatNPT';
 import { Trophy, Users, MapPin, DollarSign, Calendar, ChevronRight, Lock, Key } from 'lucide-react';
 import type { TournamentPublic, Registration, RoomInfo } from '@/lib/supabase/types';
 
@@ -150,7 +150,7 @@ export default async function TournamentDetailPage({ params }: Props) {
               Schedule
             </div>
             <p className="text-sm text-gray-400 mb-3">
-              {format(new Date(t.start_time), "EEEE, MMMM d 'at' h:mm a")}
+              {formatNPT(t.start_time, "EEEE, MMMM d 'at' h:mm a")}
             </p>
             {(t.status === 'upcoming' || t.status === 'open') && (
               <div>

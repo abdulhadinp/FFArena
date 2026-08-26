@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { formatNPT } from '@/lib/formatNPT';
 import { Users, Trophy, DollarSign, MapPin, Calendar, ChevronRight } from 'lucide-react';
 import { StatusBadge, ModeBadge } from './Badge';
 import { CountdownTimer } from './CountdownTimer';
@@ -58,7 +58,7 @@ export function TournamentCard({ tournament, href, className }: TournamentCardPr
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-400">
             <Calendar className="w-3.5 h-3.5 text-gray-500 flex-shrink-0" />
-            <span className="truncate">{format(new Date(tournament.start_time), 'MMM d, h:mm a')}</span>
+            <span className="truncate">{formatNPT(tournament.start_time)}</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <DollarSign className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />

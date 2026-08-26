@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
-import { format } from 'date-fns';
+import { formatNPT } from '@/lib/formatNPT';
 import { Plus, Edit, Users, Key } from 'lucide-react';
 import type { Tournament } from '@/lib/supabase/types';
 
@@ -60,7 +60,7 @@ export default async function AdminTournamentsPage() {
                 <td className="px-4 py-4"><ModeBadge mode={t.mode} /></td>
                 <td className="px-4 py-4"><StatusBadge status={t.status} /></td>
                 <td className="px-4 py-4 text-sm text-gray-400">
-                  {format(new Date(t.start_time), 'MMM d, h:mm a')}
+                  {formatNPT(t.start_time)}
                 </td>
                 <td className="px-4 py-4 text-sm text-gray-300">{t.slots_filled}/{t.max_slots}</td>
                 <td className="px-4 py-4 text-sm text-emerald-400 font-medium">
@@ -111,7 +111,7 @@ export default async function AdminTournamentsPage() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs text-gray-400 mb-3">
-              <span>{format(new Date(t.start_time), 'MMM d, h:mm a')}</span>
+              <span>{formatNPT(t.start_time)}</span>
               <span>Slots: {t.slots_filled}/{t.max_slots}</span>
               <span className="text-emerald-400 font-medium">
                 {t.entry_fee === 0 ? 'Free' : `Rs. ${t.entry_fee}`}

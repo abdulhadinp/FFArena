@@ -5,7 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
 import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
-import { format } from 'date-fns';
+import { formatNPT } from '@/lib/formatNPT';
 import type { TournamentPublic } from '@/lib/supabase/types';
 
 export const metadata: Metadata = {
@@ -194,7 +194,7 @@ export default async function LandingPage() {
                     </div>
                     <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
                       <span>{t.map}</span>
-                      <span>{format(new Date(t.start_time), 'MMM d, h:mm a')}</span>
+                      <span>{formatNPT(t.start_time)}</span>
                     </div>
                   </div>
                 </Link>
