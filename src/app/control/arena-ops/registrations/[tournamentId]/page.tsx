@@ -8,6 +8,9 @@ import { ChevronRight, Users } from 'lucide-react';
 import type { Registration, TeamMember, Profile, Tournament } from '@/lib/supabase/types';
 import RegistrationActions from './RegistrationActions';
 import { PrintButton } from './PrintButton';
+import { ExportCsvButton } from './ExportCsvButton';
+import { RoomInfoQuickSet } from './RoomInfoQuickSet';
+import { AdminNoteInput } from './AdminNoteInput';
 import { WhatsAppBlast } from '@/components/ui/WhatsAppBlast';
 import { SetWinnersPanel } from '@/components/ui/SetWinnersPanel';
 
@@ -96,9 +99,12 @@ export default async function RegistrationsPage({ params }: Props) {
           >
             Edit Tournament
           </Link>
+          <ExportCsvButton registrations={regs} title={t.title} />
           <PrintButton />
         </div>
       </div>
+
+      <RoomInfoQuickSet tournamentId={tournamentId} />
 
       {regs.length === 0 ? (
         <div className="bg-gray-900 border border-gray-800 rounded-2xl py-16 text-center">
@@ -131,6 +137,7 @@ export default async function RegistrationsPage({ params }: Props) {
                       </>
                     )}
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Admin Note</th>
                     <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider no-print">Actions</th>
                   </tr>
                 </thead>
@@ -170,6 +177,9 @@ export default async function RegistrationsPage({ params }: Props) {
                       <td className="px-4 py-4">
                         <RegStatusBadge status={reg.status} />
                       </td>
+                      <td className="px-4 py-4">
+                        <AdminNoteInput registrationId={reg.id} initialNote={reg.admin_note || ''} />
+                      </td>
                       <td className="px-5 py-4 no-print">
                         <RegistrationActions
                           registrationId={reg.id}
@@ -207,6 +217,9 @@ export default async function RegistrationsPage({ params }: Props) {
                     ))}
                   </div>
                 )}
+                <div className="pt-2">
+                  <AdminNoteInput registrationId={reg.id} initialNote={reg.admin_note || ''} />
+                </div>
                 <RegistrationActions registrationId={reg.id} currentStatus={reg.status} />
               </div>
             ))}

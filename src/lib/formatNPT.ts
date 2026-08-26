@@ -10,18 +10,16 @@
 export function formatNPT(isoLike: string, fmt = 'MMM d, h:mm a'): string {
   if (!isoLike) return '—';
 
-  // Parse the raw string as if it's local Nepal time by using Intl.DateTimeFormat
-  // We append "+05:45" so JS creates the Date in Nepal time rather than UTC or browser-local.
-  const withOffset = isoLike.includes('+') || isoLike.endsWith('Z')
-    ? isoLike
-    : isoLike.replace(' ', 'T') + '+05:45';
+  // Parse the string and create a Date
+  // In our system, we store the time exactly as the admin entered it, 
+  // which Postgres saves as UTC. We want to display exactly what was stored,
+  // without any local browser timezone conversion.
+  const d = new Date(isoLike);
+  if (isNaN(d.getTime())) return isoLike;
 
-  const d = new Date(withOffset);
-  if (isNaN(d.getTime())) return isoLike; // fallback: return raw string
-
-  // Format in Nepal timezone explicitly
+  // Format in UTC so that the time components exactly match what was stored
   return new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kathmandu',
+    timeZone: 'UTC',
     ...parseFormat(fmt),
   }).format(d);
 }

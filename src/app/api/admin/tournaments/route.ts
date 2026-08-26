@@ -61,6 +61,7 @@ export async function POST(request: Request) {
       max_slots: Number(body.max_slots),
       status: body.status || 'upcoming',
       start_time: body.start_time,
+      banner_url: body.banner_url || null,
       created_by: user.id,
     })
     .select()

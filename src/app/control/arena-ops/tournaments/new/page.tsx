@@ -42,6 +42,7 @@ export default function NewTournamentPage() {
     max_slots: '12',
     status: 'upcoming',
     start_time: '',
+    banner_url: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -100,6 +101,7 @@ export default function NewTournamentPage() {
             <Select label="Mode" value={form.mode} onChange={e => set('mode', e.target.value)} options={MODE_OPTIONS} />
             <Select label="Map" value={form.map} onChange={e => set('map', e.target.value)} options={MAP_OPTIONS} />
           </div>
+          <Input label="Banner Image URL" value={form.banner_url} onChange={e => set('banner_url', e.target.value)} placeholder="https://example.com/banner.jpg (optional)" />
         </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">

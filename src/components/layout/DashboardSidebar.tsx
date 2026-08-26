@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/registrations', icon: ClipboardList, label: 'My Registrations' },
+  { href: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
   { href: '/account', icon: User, label: 'Account' },
 ];
 
@@ -88,7 +89,7 @@ export function DashboardSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
                 'flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium transition-colors text-yellow-500 hover:text-yellow-400'
               )}
             >
-              <Trophy className="w-5 h-5" />
+              <LogOut className="w-5 h-5 rotate-180" />
               Admin
             </Link>
           )}

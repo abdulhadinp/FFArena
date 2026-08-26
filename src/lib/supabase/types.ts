@@ -31,6 +31,8 @@ export interface Tournament {
   slots_filled: number;
   status: TournamentStatus;
   start_time: string;
+  banner_url?: string | null;
+  announcement?: string | null;
   // Sensitive fields — only returned via get_tournament_room_info() RPC
   room_id?: string | null;
   room_password?: string | null;
@@ -50,6 +52,7 @@ export interface Registration {
   team_name: string | null;
   status: RegistrationStatus;
   payment_reference_note: string | null;
+  admin_note: string | null;
   slot_number: number | null;
   created_at: string;
   updated_at: string;

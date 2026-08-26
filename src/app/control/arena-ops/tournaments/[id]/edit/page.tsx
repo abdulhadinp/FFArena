@@ -92,6 +92,8 @@ export default function EditTournamentPage({ params }: Props) {
           max_slots: tournament?.max_slots,
           status: tournament?.status,
           start_time: tournament?.start_time,
+          banner_url: tournament?.banner_url,
+          announcement: tournament?.announcement,
         }),
       });
       const data = await res.json();
@@ -172,6 +174,8 @@ export default function EditTournamentPage({ params }: Props) {
             <Select label="Mode" value={tournament.mode} onChange={e => set('mode', e.target.value)} options={MODE_OPTIONS} />
             <Select label="Map" value={tournament.map} onChange={e => set('map', e.target.value)} options={MAP_OPTIONS} />
           </div>
+          <Input label="Banner Image URL" value={tournament.banner_url || ''} onChange={e => set('banner_url', e.target.value)} placeholder="https://example.com/banner.jpg (optional)" />
+          <Textarea label="Announcement" value={tournament.announcement || ''} onChange={e => set('announcement', e.target.value)} placeholder="Important update for participants (optional)..." />
         </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
@@ -183,8 +187,8 @@ export default function EditTournamentPage({ params }: Props) {
           <Input
             label="Start Time"
             type="datetime-local"
-            value={tournament.start_time ? new Date(tournament.start_time).toISOString().slice(0, 16) : ''}
-            onChange={e => set('start_time', new Date(e.target.value).toISOString())}
+            value={tournament.start_time ? tournament.start_time.slice(0, 16) : ''}
+            onChange={e => set('start_time', e.target.value)}
           />
         </div>
 

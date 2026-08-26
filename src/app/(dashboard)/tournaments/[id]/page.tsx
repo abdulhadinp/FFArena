@@ -7,7 +7,9 @@ import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
 import { CountdownTimer } from '@/components/ui/CountdownTimer';
 import { ShareButtons } from '@/components/ui/ShareButtons';
 import { formatNPT } from '@/lib/formatNPT';
-import { Trophy, Users, MapPin, DollarSign, Calendar, ChevronRight, Lock, Key, Medal } from 'lucide-react';
+import { Trophy, Users, MapPin, DollarSign, Calendar, ChevronRight, Lock, Key, Medal, Bell } from 'lucide-react';
+import { TournamentSlots } from '@/components/ui/TournamentSlots';
+import { CopyRoomInfo } from '@/components/ui/CopyRoomInfo';
 import type { TournamentPublic, Registration, RoomInfo, TournamentWinner } from '@/lib/supabase/types';
 
 interface Props {
@@ -144,6 +146,19 @@ export default async function TournamentDetailPage({ params }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main content */}
         <div className="lg:col-span-2 space-y-6">
+          {/* Announcement banner */}
+          {t.announcement && (
+            <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-5 flex gap-4 items-start">
+              <div className="bg-blue-500/20 p-2 rounded-xl mt-0.5">
+                <Bell className="w-5 h-5 text-blue-400" />
+              </div>
+              <div>
+                <h3 className="font-bold text-blue-400 mb-1">Announcement</h3>
+                <p className="text-sm text-blue-100/80 leading-relaxed">{t.announcement}</p>
+              </div>
+            </div>
+          )}
+
           {/* Prize breakdown */}
           {t.prize_breakdown && (
             <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
@@ -187,24 +202,12 @@ export default async function TournamentDetailPage({ params }: Props) {
             )}
           </div>
 
-          {/* Slots */}
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-white font-bold text-sm flex items-center gap-2">
-                <Users className="w-4 h-4 text-blue-400" /> Slots
-              </span>
-              <span className="text-sm text-gray-400">{t.slots_filled}/{t.max_slots}</span>
-            </div>
-            <div className="h-2 bg-gray-800 rounded-full mb-2">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all"
-                style={{ width: `${Math.min(100, (t.slots_filled / t.max_slots) * 100)}%` }}
-              />
-            </div>
-            <p className="text-xs text-gray-500">
-              {isFull ? 'Tournament is full' : `${slotsLeft} slot${slotsLeft !== 1 ? 's' : ''} remaining`}
-            </p>
-          </div>
+          {/* Slots (Realtime) */}
+          <TournamentSlots 
+            tournamentId={t.id} 
+            initialFilled={t.slots_filled} 
+            maxSlots={t.max_slots} 
+          />
 
           {/* Room info (only for confirmed participants) */}
           {myRegistration?.status === 'confirmed' && (
@@ -223,6 +226,7 @@ export default async function TournamentDetailPage({ params }: Props) {
                     <p className="text-xs text-gray-500 mb-1">Password</p>
                     <p className="font-mono font-bold text-emerald-400 text-lg">{roomInfo.room_password}</p>
                   </div>
+                  <CopyRoomInfo roomId={roomInfo.room_id} roomPass={roomInfo.room_password || ''} />
                 </div>
               ) : (
                 <div className="flex items-center gap-2 text-sm text-gray-400">
