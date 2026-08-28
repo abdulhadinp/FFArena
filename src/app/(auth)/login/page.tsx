@@ -24,21 +24,30 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (authError) {
+        console.error('[Login] Auth error:', authError);
         setError(authError.message || 'Invalid email or password.');
+        setLoading(false);
         return;
       }
 
-      router.push('/dashboard');
-      router.refresh();
-    } catch {
+      if (!data.session) {
+        setError('Login succeeded but no session was created. Please try again.');
+        setLoading(false);
+        return;
+      }
+
+      // Use full page navigation to ensure cookies are sent to the server
+      // router.push does client-side nav which can miss the proxy cookie refresh
+      window.location.href = '/dashboard';
+    } catch (err) {
+      console.error('[Login] Unexpected error:', err);
       setError('Something went wrong. Please try again.');
-    } finally {
       setLoading(false);
     }
   };

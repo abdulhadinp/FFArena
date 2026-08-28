@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Protected routes that require authentication
-  const authRequiredPaths = ['/dashboard', '/tournaments', '/account'];
+  const authRequiredPaths = ['/dashboard', '/account', '/registrations'];
   const isAuthRequired = authRequiredPaths.some(p => pathname.startsWith(p));
 
   // Auth pages (redirect away if already logged in)

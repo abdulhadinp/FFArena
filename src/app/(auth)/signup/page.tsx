@@ -48,7 +48,7 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { error: authError } = await supabase.auth.signUp({
+      const { data, error: authError } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
         options: {
@@ -62,19 +62,28 @@ export default function SignupPage() {
       });
 
       if (authError) {
+        console.error('[Signup] Auth error:', authError);
         if (authError.message.includes('already registered')) {
           setError('An account with this email already exists. Please log in.');
         } else {
           setError(authError.message);
         }
+        setLoading(false);
         return;
       }
 
-      router.push('/dashboard');
-      router.refresh();
-    } catch {
+      if (!data.session) {
+        // This happens when email confirmation is enabled
+        setError('Account created! If email confirmation is enabled, check your inbox. Otherwise, please log in.');
+        setLoading(false);
+        return;
+      }
+
+      // Use full page navigation to ensure cookies are sent to the server
+      window.location.href = '/dashboard';
+    } catch (err) {
+      console.error('[Signup] Unexpected error:', err);
       setError('Something went wrong. Please try again.');
-    } finally {
       setLoading(false);
     }
   };
