@@ -76,6 +76,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Team name must be 30 characters or less' }, { status: 400 });
     }
 
+    // Find available slot
+    const { data: existingRegs } = await adminClient
+      .from('registrations')
+      .select('slot_number')
+      .eq('tournament_id', tournament_id)
+      .not('slot_number', 'is', null);
+
+    const takenSlots = new Set(existingRegs?.map(r => r.slot_number) || []);
+    let assignedSlot = null;
+    for (let i = 1; i <= tournament.max_slots; i++) {
+      if (!takenSlots.has(i)) {
+        assignedSlot = i;
+        break;
+      }
+    }
+
+    if (!assignedSlot) {
+      return NextResponse.json({ error: 'No slots available' }, { status: 400 });
+    }
+
     // Create registration
     const { data: registration, error: regError } = await adminClient
       .from('registrations')
@@ -85,6 +105,7 @@ export async function POST(request: Request) {
         team_name: team_name?.trim() || null,
         payment_reference_note: payment_reference_note?.trim() || null,
         status: 'pending_payment',
+        slot_number: assignedSlot,
       })
       .select()
       .single();

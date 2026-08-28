@@ -113,6 +113,14 @@ function RegistrationCard({ reg }: { reg: RegWithTournament }) {
           <Clock className="w-3.5 h-3.5" />
           Registered {new Date(reg.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
         </div>
+        {reg.slot_number && (
+          <div className="flex items-center gap-1.5 col-span-2 mt-1">
+            <div className="w-5 h-5 bg-emerald-500/10 text-emerald-400 rounded flex items-center justify-center font-bold text-xs shrink-0">
+              {reg.slot_number}
+            </div>
+            <span className="text-gray-300 font-medium">Assigned Room Slot</span>
+          </div>
+        )}
         {reg.team_name && (
           <div className="flex items-center gap-1.5 col-span-2">
             <Users className="w-3.5 h-3.5" />

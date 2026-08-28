@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { TournamentBrowser } from '@/components/ui/TournamentBrowser';
 import type { TournamentPublic } from '@/lib/supabase/types';
 
@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Tournaments — FFArena' };
 export const revalidate = 60; // Cache for 60 seconds
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { data: tournaments, error } = await supabase
     .from('tournaments_public')

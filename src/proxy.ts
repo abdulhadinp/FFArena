@@ -32,9 +32,6 @@ export async function proxy(request: NextRequest) {
       },
     });
 
-    // Refresh session — IMPORTANT: do not remove
-    const { data: { user } } = await supabase.auth.getUser();
-
     const { pathname } = request.nextUrl;
 
     // Protected routes that require authentication
@@ -45,14 +42,22 @@ export async function proxy(request: NextRequest) {
     const authPages = ['/login', '/signup', '/forgot-password'];
     const isAuthPage = authPages.some(p => pathname.startsWith(p));
 
-    if (isAuthRequired && !user) {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirectTo', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
+    // PERFORMANCE OPTIMIZATION:
+    // Only call Supabase auth (which makes a network request) if the page actually needs it.
+    // Public pages (home, leaderboard, public tournament view) will bypass this and load instantly.
+    if (isAuthRequired || isAuthPage) {
+      // Refresh session — IMPORTANT: do not remove
+      const { data: { user } } = await supabase.auth.getUser();
 
-    if (isAuthPage && user) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
+      if (isAuthRequired && !user) {
+        const loginUrl = new URL('/login', request.url);
+        loginUrl.searchParams.set('redirectTo', pathname);
+        return NextResponse.redirect(loginUrl);
+      }
+
+      if (isAuthPage && user) {
+        return NextResponse.redirect(new URL('/dashboard', request.url));
+      }
     }
   } catch (error) {
     // If anything goes wrong with Supabase auth, log it and let the request through

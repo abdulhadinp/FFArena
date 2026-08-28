@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Crosshair, Trophy, Users, Zap, Shield, ChevronRight, Star, Check, ArrowRight, Target, Clock } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { StatusBadge, ModeBadge } from '@/components/ui/Badge';
 import { formatNPT } from '@/lib/formatNPT';
 import type { TournamentPublic } from '@/lib/supabase/types';
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 async function getUpcomingTournaments(): Promise<TournamentPublic[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
     const { data } = await supabase
       .from('tournaments_public')
       .select('*')

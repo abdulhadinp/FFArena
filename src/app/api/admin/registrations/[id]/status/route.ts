@@ -39,9 +39,14 @@ export async function PATCH(request: Request, { params }: Props) {
 
   if (!reg) return NextResponse.json({ error: 'Registration not found' }, { status: 404 });
 
+  const updateData: any = { status };
+  if (status === 'rejected' || status === 'cancelled') {
+    updateData.slot_number = null;
+  }
+
   const { data, error } = await adminClient
     .from('registrations')
-    .update({ status })
+    .update(updateData)
     .eq('id', id)
     .select()
     .single();

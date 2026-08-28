@@ -128,6 +128,7 @@ export default async function RegistrationsPage({ params }: Props) {
                 <thead>
                   <tr className="border-b border-gray-800 bg-gray-900/50">
                     <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">#</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Slot</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Leader IGN</th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Leader UID</th>
                     {t.mode !== 'solo' && (
@@ -145,6 +146,7 @@ export default async function RegistrationsPage({ params }: Props) {
                   {regs.map((reg, idx) => (
                     <tr key={reg.id} className="hover:bg-gray-800/20 transition-colors">
                       <td className="px-5 py-4 text-sm text-gray-500 font-mono">{idx + 1}</td>
+                      <td className="px-4 py-4 text-sm font-bold text-emerald-400 font-mono">{reg.slot_number ?? '—'}</td>
                       <td className="px-4 py-4">
                         <p className="font-mono font-semibold text-white text-sm">{reg.leader?.ff_ign ?? '—'}</p>
                         <p className="text-xs text-gray-500">@{reg.leader?.username}</p>
@@ -199,7 +201,7 @@ export default async function RegistrationsPage({ params }: Props) {
               <div key={reg.id} className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs text-gray-600 mb-0.5">#{idx + 1} · {reg.team_name || 'Solo'}</p>
+                    <p className="text-xs text-gray-600 mb-0.5">#{idx + 1} · Slot {reg.slot_number ?? '—'} · {reg.team_name || 'Solo'}</p>
                     <p className="font-bold text-white">{reg.leader?.ff_ign}</p>
                     <p className="text-xs font-mono text-emerald-400">{reg.leader?.ff_uid}</p>
                   </div>
